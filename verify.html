@@ -1,0 +1,93 @@
+<form id="phoneForm">
+  <input
+    id="phone"
+    type="tel"
+    placeholder="+15551234567"
+    required
+  />
+
+  <button type="submit">
+    Send verification code
+  </button>
+</form>
+
+<form id="otpForm" style="display:none;">
+  <input
+    id="otp"
+    type="text"
+    inputmode="numeric"
+    autocomplete="one-time-code"
+    placeholder="Enter verification code"
+    required
+  />
+
+  <button type="submit">
+    Verify phone
+  </button>
+</form>
+
+<p id="message"></p>
+
+<script>
+  let phoneNumber = "";
+
+  const phoneForm = document.getElementById("phoneForm");
+  const otpForm = document.getElementById("otpForm");
+  const message = document.getElementById("message");
+
+  phoneForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    phoneNumber = document.getElementById("phone").value.trim();
+
+    message.textContent = "Sending verification code...";
+
+    const response = await fetch("/api/send-otp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        phone: phoneNumber
+      })
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      message.textContent = "Verification code sent by SMS.";
+      phoneForm.style.display = "none";
+      otpForm.style.display = "block";
+    } else {
+      message.textContent = data.message;
+    }
+  });
+
+  otpForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const code = document.getElementById("otp").value.trim();
+
+    message.textContent = "Checking code...";
+
+    const response = await fetch("/api/verify-otp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        phone: phoneNumber,
+        code: code
+      })
+    });
+
+    const data = await response.json();
+
+    if (data.verified) {
+      message.textContent = "Phone verified successfully.";
+      window.location.href = "/success.html";
+    } else {
+      message.textContent = data.message;
+    }
+  });
+</script>
