@@ -1,0 +1,16 @@
+{
+  "name": "kello",
+  "version": "1.0.0",
+  "description": "Kello account verification",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "twilio": "^5.10.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
